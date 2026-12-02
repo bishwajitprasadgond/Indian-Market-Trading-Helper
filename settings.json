@@ -14,8 +14,8 @@
       "stop_pts": 0.0
     },
     "sensex": {
-      "lot_size": 20,
-      "lots": 1,
+      "lot_size": 40,
+      "lots": 2,
       "stop_pts": 0.0
     },
     "finnifty": {

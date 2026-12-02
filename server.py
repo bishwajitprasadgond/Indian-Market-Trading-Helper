@@ -6,6 +6,7 @@ import logging
 import threading
 import time
 from collections import deque
+from contextlib import asynccontextmanager
 from pathlib import Path
 
 import numpy as np
@@ -167,13 +168,18 @@ class Runner:
 
 
 RUNNERS = {k: Runner(k) for k in C.INSTRUMENTS}
-app = FastAPI(title="F&O desk")
 
 
-@app.on_event("startup")
-def _start():
+@asynccontextmanager
+async def lifespan(_app):
     for k in C.AUTOSTART:
         RUNNERS[k].start()
+    yield
+    for r in RUNNERS.values():
+        r.stop()
+
+
+app = FastAPI(title="F&O desk", lifespan=lifespan)
 
 
 def _get(key: str) -> Runner:
