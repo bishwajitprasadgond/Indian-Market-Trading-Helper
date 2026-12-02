@@ -16,6 +16,7 @@ from fastapi.responses import FileResponse, JSONResponse
 import analysis as A
 import config as C
 import feed
+import settings as S
 
 log = logging.getLogger("engine")
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
@@ -39,7 +40,8 @@ def _clean(o):
 class Runner:
     def __init__(self, key: str):
         self.key, self.inst = key, C.INSTRUMENTS[key]
-        self.lock = threading.Lock()
+        self.lock = threading.Lock()          # guards the published snapshot
+        self.build_lock = threading.Lock()    # serialises analysis runs (cycle vs settings edits)
         self.stop_evt = threading.Event()
         self.thread: threading.Thread | None = None
         self.snap = None
@@ -47,6 +49,7 @@ class Runner:
         self.updated = None
         self.cycles = 0
         self.log = deque(maxlen=200)
+        self._data = None
         self._model, self._model_ts = None, 0.0
 
     # -------------------------------------------------------------- lifecycle
@@ -81,9 +84,32 @@ class Runner:
 
     # -------------------------------------------------------------- one analysis cycle
     def cycle(self) -> bool:
+        """Fetch fresh data, then rebuild the snapshot."""
         inst = self.inst
+        d = feed.fetch_all(inst["symbol"], C.INSTRUMENTS[inst["confirm"]]["symbol"], C.VIX_SYMBOL)
+        with self.lock:
+            self._data = d
+        with self.build_lock:
+            return self.build()
+
+    def recompute(self):
+        """Rebuild from the data already loaded (used when the user edits settings). No network call."""
+        with self.build_lock:
+            if self._data is None:
+                return
+            try:
+                self.build()
+            except Exception as e:
+                log.exception("[%s] recompute failed", self.key)
+                with self.lock:
+                    self.error = f"{type(e).__name__}: {e}"
+
+    def build(self) -> bool:
+        inst, cfg = self.inst, S.get()
+        mk = cfg["markets"][self.key]
         conf_key = inst["confirm"]
-        d = feed.fetch_all(inst["symbol"], C.INSTRUMENTS[conf_key]["symbol"], C.VIX_SYMBOL)
+        with self.lock:
+            d = self._data
         main, conf, vix, daily = d["main"], d["confirm"], d["vix"], d["daily"]
         last = main.index[-1]
         today = last.date()
@@ -92,12 +118,14 @@ class Runner:
         lv = A.pivots(daily, today, include_today=session_over)
         lv["applies_to"] = "next session" if session_over else "today"
         vix_now = float(vix.Close.iloc[-1])
-        sig = A.build_signal(main, conf, lv, vix_now, market_open=is_open, step=inst["step"])
+        sig = A.build_signal(main, conf, lv, vix_now, market_open=is_open, step=inst["step"],
+                             stop_override=mk["stop_pts"])
 
         sizing = None
         expiry = C.next_expiry(inst, today)
-        if inst["options"] and expiry:
-            sizing = A.size_trade(sig["spot"], vix_now, sig["stop_pts"], inst, expiry)
+        if inst["options"] and expiry and mk["lot_size"] > 0:
+            sizing = A.size_trade(sig["spot"], vix_now, sig["stop_pts"], inst, expiry, capital=cfg["capital"],
+                                  max_risk=cfg["max_risk"], lot=mk["lot_size"], lots=mk["lots"])
 
         if self._model is None or time.time() - self._model_ts > C.MODEL_RETRAIN_SECONDS:
             self._model, self._model_ts = A.train_model(main, conf, vix), time.time()
@@ -112,8 +140,7 @@ class Runner:
         day = main[main.index.date == today]
         chart = [{"t": ts.strftime("%Y-%m-%d %H:%M"), "o": r.Open, "h": r.High, "l": r.Low, "c": r.Close}
                  for ts, r in day.iterrows()]
-        prev = daily.Close[daily.index.date < today]
-        prev_close = float(prev.iloc[-1])
+        prev_close = float(daily.Close[daily.index.date < today].iloc[-1])
         vprev = vix.Close[vix.index.date < today]
         snap = {
             "key": self.key, "name": inst["name"], "has_options": sizing is not None,
@@ -124,8 +151,10 @@ class Runner:
             "vix": vix_now, "vix_chg": vix_now - float(vprev.iloc[-1]) if len(vprev) else 0.0,
             "day_high": float(day.High.max()), "day_low": float(day.Low.min()),
             "levels": lv, "signal": sig, "sizing": sizing, "forecast": fc, "chart": chart,
-            "config": {"capital": C.CAPITAL, "risk_pct": C.RISK_PCT, "lot": inst["lot"], "expiry": str(expiry) if expiry else None,
-                       "max_risk": C.MAX_RISK_INR, "max_daily": C.MAX_DAILY_LOSS_INR},
+            "config": {"capital": cfg["capital"], "risk_pct": cfg["risk_pct"], "daily_loss_pct": cfg["daily_loss_pct"],
+                       "lot": mk["lot_size"], "lots": mk["lots"], "stop_override": mk["stop_pts"],
+                       "expiry": str(expiry) if expiry else None,
+                       "max_risk": cfg["max_risk"], "max_daily": cfg["max_daily"]},
         }
         with self.lock:
             self.snap, self.error = _clean(snap), None
@@ -179,6 +208,22 @@ def start(key: str):
 def stop(key: str):
     _get(key).stop()
     return {"key": key, "running": False}
+
+
+@app.get("/api/settings")
+def get_settings():
+    return S.get()
+
+
+@app.post("/api/settings")
+def post_settings(patch: dict):
+    try:
+        new = S.update(patch)
+    except ValueError as e:
+        raise HTTPException(422, str(e))
+    for r in RUNNERS.values():          # recalculate instantly from data already in memory
+        r.recompute()
+    return new
 
 
 @app.get("/api/state")

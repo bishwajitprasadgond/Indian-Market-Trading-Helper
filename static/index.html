@@ -91,6 +91,26 @@ body { margin: 0; }
 .empty h2 { color: var(--text-primary); font-size: 20px; font-weight: 600; margin: 0 0 6px; letter-spacing: -.02em; }
 .btn { font: inherit; font-weight: 500; background: var(--text-primary); color: var(--surface-1); border: 0; border-radius: 10px; padding: 10px 18px; cursor: pointer; margin-top: 18px; }
 
+/* trade inputs */
+.inputs { grid-column: span 12; }
+.fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 14px 16px; }
+.field label { display: block; font-size: 12px; color: var(--text-secondary); margin-bottom: 6px; }
+.field .box { display: flex; align-items: center; height: 40px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface-2); padding: 0 12px; gap: 6px; transition: border-color .12s, box-shadow .12s; }
+.field .box:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); background: var(--surface-1); }
+.field .box.bad { border-color: var(--critical); box-shadow: 0 0 0 3px color-mix(in srgb, var(--critical) 14%, transparent); }
+.field .box span { color: var(--text-tertiary); font-size: 13px; }
+.field input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; font: inherit; font-size: 15px; font-weight: 500; color: var(--text-primary); font-variant-numeric: tabular-nums; }
+.field input::-webkit-outer-spin-button, .field input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.field input[type=number] { -moz-appearance: textfield; }
+.field .hint { font-size: 11.5px; color: var(--text-tertiary); margin-top: 5px; min-height: 1.3em; }
+.field .hint.err { color: var(--critical); }
+.derived { display: flex; gap: 22px; flex-wrap: wrap; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--grid); font-size: 13px; color: var(--text-secondary); align-items: center; }
+.derived b { color: var(--text-primary); font-weight: 600; font-variant-numeric: tabular-nums; }
+.saved { font-size: 12px; color: var(--good-text); opacity: 0; transition: opacity .2s; margin-left: auto; }
+.saved.show { opacity: 1; }
+.linkbtn { background: none; border: 0; color: var(--text-secondary); font: inherit; font-size: 12.5px; cursor: pointer; padding: 0; text-decoration: underline; text-underline-offset: 3px; }
+.linkbtn:hover { color: var(--text-primary); }
+
 /* page head */
 .pagehead { display: flex; align-items: flex-end; gap: 28px; flex-wrap: wrap; padding: 28px 0 22px; }
 .hero .lbl { font-size: 13px; color: var(--text-secondary); font-weight: 500; }
@@ -105,7 +125,7 @@ body { margin: 0; }
 .stat .s { font-size: 12px; color: var(--text-tertiary); margin-top: 1px; }
 
 /* cards */
-.grid { display: grid; gap: 16px; grid-template-columns: repeat(12, 1fr); }
+.grid { display: grid; gap: 16px; grid-template-columns: repeat(12, minmax(0, 1fr)); }
 .card { background: var(--surface-1); border: 1px solid var(--border); border-radius: 14px; padding: 20px 22px; box-shadow: var(--shadow); min-width: 0; }
 .card-h { display: flex; align-items: baseline; gap: 10px; margin-bottom: 16px; }
 .card-h h2 { font-size: 15px; font-weight: 600; margin: 0; letter-spacing: -.01em; }
@@ -165,6 +185,21 @@ svg text { font-family: inherit; }
 #tip { position: fixed; pointer-events: none; background: var(--text-primary); color: var(--surface-1); border-radius: 8px;
   padding: 8px 11px; font-size: 12px; display: none; z-index: 20; line-height: 1.55; box-shadow: 0 6px 20px rgba(0,0,0,.2); }
 footer { margin-top: 28px; font-size: 12px; color: var(--text-tertiary); line-height: 1.6; max-width: 820px; }
+.scroll { overflow-x: auto; }
+@media (max-width: 620px) {
+  .topbar .wrap { flex-wrap: wrap; height: auto; padding-top: 10px; padding-bottom: 10px; row-gap: 8px; }
+  .topbar #asof, .topbar #cfg, .topbar .sep { display: none; }
+  .wrap { padding-left: 16px; padding-right: 16px; }
+  .pagehead { gap: 18px; padding-top: 20px; }
+  .hero .val { font-size: 38px; }
+  .stats { display: grid; grid-template-columns: 1fr 1fr; width: 100%; margin-left: 0; }
+  .stat { min-width: 0; padding: 12px 14px; border-left: 0 !important; }
+  .stat:nth-child(even) { border-left: 1px solid var(--border) !important; }
+  .stat:nth-child(n+3) { border-top: 1px solid var(--border); }
+  .card { padding: 16px; }
+  .plan { grid-template-columns: repeat(3, 1fr); }
+  #size-table, #log { min-width: 520px; }
+}
 </style>
 </head>
 <body>
@@ -202,6 +237,19 @@ footer { margin-top: 28px; font-size: 12px; color: var(--text-tertiary); line-he
     </div>
 
     <div class="grid">
+      <div class="card inputs">
+        <div class="card-h"><h2>Trade inputs</h2><span class="sub">edit any value; everything recalculates instantly</span><span class="saved" id="saved">&#10003; Saved</span></div>
+        <div class="fields">
+          <div class="field"><label for="in-capital">Capital to invest</label><div class="box"><span>&#8377;</span><input id="in-capital" type="number" inputmode="decimal" min="1000" step="1000"></div><div class="hint" id="h-capital"></div></div>
+          <div class="field"><label for="in-risk">Risk per trade</label><div class="box"><input id="in-risk" type="number" inputmode="decimal" min="0.1" max="100" step="0.1"><span>%</span></div><div class="hint" id="h-risk"></div></div>
+          <div class="field"><label for="in-daily">Daily max loss</label><div class="box"><input id="in-daily" type="number" inputmode="decimal" min="0.1" max="100" step="0.1"><span>%</span></div><div class="hint" id="h-daily"></div></div>
+          <div class="field"><label for="in-lot" id="l-lot">Lot size</label><div class="box"><input id="in-lot" type="number" inputmode="numeric" min="1" step="1"><span>qty</span></div><div class="hint" id="h-lot"></div></div>
+          <div class="field"><label for="in-lots">Lots to trade</label><div class="box"><input id="in-lots" type="number" inputmode="numeric" min="1" step="1"><span>lots</span></div><div class="hint" id="h-lots"></div></div>
+          <div class="field"><label for="in-stop">Stop distance (index pts)</label><div class="box"><input id="in-stop" type="number" inputmode="decimal" min="0" step="5" placeholder="Auto"><span>pts</span></div><div class="hint" id="h-stop"></div></div>
+        </div>
+        <div class="derived" id="derived"></div>
+      </div>
+
       <div class="card c-chart">
         <div class="card-h"><h2>Intraday</h2><span class="sub">5-minute candles · pivot levels · 60-minute forecast cone</span></div>
         <div id="chart"></div>
@@ -230,15 +278,15 @@ footer { margin-top: 28px; font-size: 12px; color: var(--text-tertiary); line-he
       </div>
 
       <div class="card c-size">
-        <div class="card-h"><h2>Position sizing</h2><span class="sub">estimated premiums · not live quotes</span></div>
+        <div class="card-h"><h2>Position sizing</h2><span class="sub">estimated premiums · not live quotes · uses your inputs above</span></div>
         <div id="size-verdict"></div>
-        <table id="size-table"></table>
+        <div class="scroll"><table id="size-table"></table></div>
         <div class="fine" id="size-note"></div>
       </div>
 
       <div class="card c-log">
         <div class="card-h"><h2>Signal history</h2><span class="sub">changes since the server started</span></div>
-        <table id="log"></table>
+        <div class="scroll"><table id="log"></table></div>
       </div>
     </div>
     <footer>
@@ -262,6 +310,9 @@ $("theme").onclick = () => {
   const r = document.documentElement, cur = r.dataset.theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
   r.dataset.theme = cur === "dark" ? "light" : "dark"; localStorage.theme = r.dataset.theme; if (last) render(last);
 };
+const qs = new URLSearchParams(location.search);   // ?theme=dark&market=sensex
+if (qs.get("theme")) localStorage.theme = qs.get("theme");
+if (qs.get("market")) localStorage.market = qs.get("market");
 if (localStorage.theme) document.documentElement.dataset.theme = localStorage.theme;
 
 function icon(kind) {   // icon + label: status never color-alone
@@ -270,7 +321,7 @@ function icon(kind) {   // icon + label: status never color-alone
 }
 
 function drawChart(s) {
-  const el = $("chart"), W = el.clientWidth || 800, H = 400, m = { l: 4, r: 68, t: 8, b: 26 };
+  const el = $("chart"), W = Math.max(280, el.clientWidth || el.parentElement.clientWidth - 44 || 800), H = 400, m = { l: 4, r: 68, t: 8, b: 26 };
   const bars = s.chart, fc = s.forecast, lv = s.levels;
   const futN = fc.cone.length - 1, N = bars.length + futN;
   const cw = (W - m.l - m.r) / Math.max(N, 60);
@@ -307,7 +358,7 @@ function drawChart(s) {
   g += `<text class="tick" x="${x(c0 + futN / 2)}" y="${H - 7}" text-anchor="middle">+${fc.horizon_min}m</text>`;
   g += `<line id="xh" y1="${m.t}" y2="${H - m.b}" stroke="var(--axis)" visibility="hidden"/>`;
   g += `<rect id="hit" x="${m.l}" y="${m.t}" width="${W - m.l - m.r}" height="${H - m.t - m.b}" fill="transparent"/>`;
-  el.innerHTML = `<svg width="${W}" height="${H}" role="img" aria-label="NIFTY intraday candlestick chart">${g}</svg>`;
+  el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" style="display:block;width:100%;height:auto" role="img" aria-label="NIFTY intraday candlestick chart">${g}</svg>`;
   const hit = el.querySelector("#hit"), xh = el.querySelector("#xh");
   hit.onmousemove = e => {
     const r = hit.getBoundingClientRect(), i = Math.floor((e.clientX - r.left) / cw);
@@ -340,6 +391,7 @@ function render(st) {
   $("t-risk").textContent = "₹" + fmt(c.max_risk); $("t-risk-d").textContent = `${c.risk_pct}% · daily stop ₹${fmt(c.max_daily)}`;
 
   drawChart(s);
+  fillInputs(s);
 
   const sg = s.signal, lvl = s.levels, z = s.sizing;
   const tradable = z ? z.tradable : false;
@@ -359,7 +411,7 @@ function render(st) {
   $("sig-plan").innerHTML = (p ? `<div class="plan num">
     <div><small>Entry</small><b>${fmt(p.entry_index)}</b></div><div><small>Stop</small><b>${fmt(p.stop_index)}</b></div>
     <div><small>T1</small><b>${fmt(p.t1)}</b></div><div><small>T2</small><b>${fmt(p.t2)}</b></div><div><small>T3</small><b>${fmt(p.t3)}</b></div></div>` : "")
-    + ((z && !tradable && sg.side !== "WAIT") ? `<div class="note">${icon("warn")} Valid setup, but it does not fit your ₹${fmt(c.max_risk)} risk budget. Paper-trade it.</div>` : "");
+    + ((z && !tradable && sg.side !== "WAIT") ? `<div class="note">${icon("warn")} Valid setup, but it does not fit your ₹${fmt(c.max_risk)} risk budget at ${z.lots} lot(s). Lower the lots or raise capital/risk above.</div>` : "");
 
   const f = s.forecast, nd = f.next_day, md = f.model;
   const bc = f.bias === "BULLISH" ? "up-t" : f.bias === "BEARISH" ? "down-t" : "muted";
@@ -381,17 +433,101 @@ function render(st) {
     <div class="fine">Raw model ${(f.p_up_raw * 100).toFixed(1)}%, shrunk toward 50%. Trained ${md.trained_at.replace("T", " ")} on ${fmt(md.n_train)} bars. A forecast is a probability, not a call; a ~55% hit rate does not cover trading costs on its own.</div>`;
 
   document.querySelector(".c-size").style.display = z ? "" : "none";
-  if (z) $("size-verdict").innerHTML = `<div class="verdict"><span>${z.tradable ? icon("good") : icon("warn")}</span><div><b>${z.tradable ? "Tradable within budget" : "Skip: nothing fits your risk budget"}</b><br><span class="muted">${z.verdict.replace(/^(SKIP: |TRADABLE )/, "")}. At ₹${fmt(z.max_risk)} risk and lot ${c.lot}, an ATM option can move only ~${z.max_index_move_for_1lot_atm} index points against you.</span></div></div>`;
-  if (z) $("size-table").innerHTML = `<tr><th>Contract</th><th>Est. premium</th><th>Delta</th><th>1-lot cost</th><th>Loss at stop</th><th>Fits ₹${fmt(z.max_risk)}</th></tr>` +
-    z.rows.map(r => `<tr class="${r.affordable ? "" : "dim"}"><td>${r.contract}</td><td class="num">₹${fmt(r.est_premium, 1)}</td><td class="num">${r.delta.toFixed(2)}</td>
-      <td class="num">₹${fmt(r.lot_cost)}${r.affordable ? "" : ` <span class="faint">over capital</span>`}</td>
-      <td class="num">₹${fmt(r.est_loss_at_stop)}</td><td>${r.fits_risk ? `<span class="tag-pill">${icon("good")} Yes</span>` : `<span class="tag-pill">${icon("bad")} No</span>`}</td></tr>`).join("");
-  if (z) $("size-note").textContent = `${z.note} Implied volatility ${(z.iv_used * 100).toFixed(1)}%, ${(z.years_to_expiry * 365).toFixed(1)} days to expiry.`;
+  if (z) {
+    const ok = z.tradable, plural = z.lots === 1 ? "" : "s";
+    $("size-verdict").innerHTML = '<div class="verdict"><span>' + (ok ? icon("good") : icon("warn")) + "</span><div><b>" +
+      (ok ? "Within your budget" : "Over your budget") + '</b><br><span class="muted">' + z.verdict +
+      " Stop " + fmt(sg.stop_pts) + " pts · lot " + fmt(z.lot) + " · " + z.lots + " lot" + plural + ".</span></div></div>";
+    $("size-table").innerHTML = "<tr><th>Contract</th><th>Est. premium</th><th>Delta</th><th>Cost (" + z.lots + " lot" + plural +
+      ")</th><th>Loss at stop</th><th>Max lots</th><th>Fits</th></tr>" +
+      z.rows.map(r => '<tr class="' + (r.cost > z.capital ? "dim" : "") + '"><td>' + r.contract + '</td><td class="num">₹' + fmt(r.est_premium, 1) +
+        '</td><td class="num">' + r.delta.toFixed(2) + '</td><td class="num">₹' + fmt(r.cost) +
+        (r.cost > z.capital ? ' <span class="faint">over capital</span>' : "") + '</td><td class="num">₹' + fmt(r.loss) +
+        '</td><td class="num">' + r.max_lots + "</td><td>" +
+        (r.fits ? '<span class="tag-pill">' + icon("good") + " Yes</span>" : '<span class="tag-pill">' + icon("bad") + " No</span>") + "</td></tr>").join("");
+    $("size-note").textContent = z.note + " Implied volatility " + (z.iv_used * 100).toFixed(1) + "%, " + (z.years_to_expiry * 365).toFixed(1) +
+      ' days to expiry. "Max lots" is the most you can hold within both your capital and your risk budget.';
+  }
 
   const lg = st.signal_log || [];
   $("log").innerHTML = `<tr><th>Time</th><th>Signal</th><th>NIFTY</th><th style="text-align:left">Reason</th></tr>` +
     (lg.length ? lg.map(l => `<tr><td>${l.time.replace(" IST", "")}</td><td><span class="tag-pill">${l.side}</span></td><td class="num">${fmt(l.spot, 1)}</td><td class="muted" style="text-align:left">${l.why}</td></tr>`).join("")
       : `<tr><td colspan="4" class="faint">No signal changes yet.</td></tr>`);
+}
+
+// ---- editable trade inputs: validate, debounce, POST, re-render from the server's recalculation
+const FIELDS = {
+  capital: { el: "in-capital", h: "h-capital", min: 1000, max: 1e8, scope: "global" },
+  risk_pct: { el: "in-risk", h: "h-risk", min: 0.1, max: 100, scope: "global" },
+  daily_loss_pct: { el: "in-daily", h: "h-daily", min: 0.1, max: 100, scope: "global" },
+  lot_size: { el: "in-lot", h: "h-lot", min: 1, max: 100000, int: true, scope: "market" },
+  lots: { el: "in-lots", h: "h-lots", min: 1, max: 1000, int: true, scope: "market" },
+  stop_pts: { el: "in-stop", h: "h-stop", min: 0, max: 5000, scope: "market", blank: 0 },
+};
+const DEFAULT_LOT = { nifty: 65, banknifty: 30, sensex: 20, finnifty: 60, midcpnifty: 120, niftyit: 0 };
+let saveTimer = null, savedTimer = null, editing = false;
+
+function validate(name) {
+  const f = FIELDS[name], el = $(f.el), raw = el.value.trim(), box = el.closest(".box"), hint = $(f.h);
+  if (el.disabled) return 0;
+  const v = raw === "" && f.blank !== undefined ? f.blank : Number(raw);
+  let msg = "";
+  if (raw === "" && f.blank === undefined) msg = "Required";
+  else if (!Number.isFinite(v)) msg = "Enter a number";
+  else if (f.int && !Number.isInteger(v)) msg = "Whole number only";
+  else if (v < f.min || v > f.max) msg = "Between " + fmt(f.min, f.min % 1 ? 1 : 0) + " and " + fmt(f.max);
+  box.classList.toggle("bad", !!msg); hint.classList.toggle("err", !!msg);
+  if (msg) hint.textContent = msg;
+  return msg ? null : v;
+}
+
+function scheduleSave() {
+  clearTimeout(saveTimer); editing = true;
+  saveTimer = setTimeout(async () => {
+    const patch = { markets: { [current]: {} } };
+    for (const [name, f] of Object.entries(FIELDS)) {
+      const v = validate(name); if (v === null) return;      // any invalid field blocks the save
+      if ($(f.el).disabled) continue;
+      if (f.scope === "global") patch[name] = v; else patch.markets[current][name] = v;
+    }
+    const r = await fetch("/api/settings", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(patch) });
+    if (!r.ok) { const e = await r.json().catch(() => ({})); $("h-capital").textContent = e.detail || "Rejected by server"; $("h-capital").classList.add("err"); return; }
+    editing = false; $("saved").classList.add("show"); clearTimeout(savedTimer); savedTimer = setTimeout(() => $("saved").classList.remove("show"), 1600);
+    await poll();
+  }, 450);
+}
+Object.values(FIELDS).forEach(f => $(f.el).addEventListener("input", scheduleSave));
+
+function fillInputs(s) {                 // never overwrite a field the user is typing in
+  const c = s.config, z = s.sizing, sg = s.signal, hasOpt = s.has_options;
+  const vals = { capital: c.capital, risk_pct: c.risk_pct, daily_loss_pct: c.daily_loss_pct, lot_size: c.lot, lots: c.lots, stop_pts: c.stop_override || "" };
+  for (const [name, f] of Object.entries(FIELDS)) {
+    const el = $(f.el); if (document.activeElement === el || editing) continue;
+    el.value = vals[name]; el.closest(".box").classList.remove("bad");
+  }
+  ["in-lot", "in-lots"].forEach(id => { $(id).disabled = !hasOpt; $(id).closest(".field").style.opacity = hasOpt ? 1 : .45; });
+  if (!editing) {
+    $("h-capital").classList.remove("err"); $("h-capital").textContent = fmt(c.capital / 1e5, 2) + " lakh";
+    $("h-risk").textContent = "= ₹" + fmt(c.max_risk) + " max loss per trade";
+    $("h-daily").textContent = "= ₹" + fmt(c.max_daily) + " max loss per day";
+    $("h-lot").textContent = hasOpt ? s.name + " contract size" : "No options on this market";
+    $("h-lots").textContent = hasOpt && z ? "Max that fits: " + z.best_max_lots + " lot" + (z.best_max_lots === 1 ? "" : "s") : "";
+    $("h-stop").textContent = c.stop_override ? "Manual (clear for auto)" : "Auto: " + fmt(sg.stop_pts) + " pts";
+  }
+  $("l-lot").textContent = "Lot size · " + s.name;
+  const fits = z ? z.rows.filter(r => r.fits) : [];
+  $("derived").innerHTML = (z
+    ? "<span>Quantity: <b>" + fmt(c.lot * c.lots) + "</b> (" + c.lots + " × " + fmt(c.lot) + ")</span>" +
+      "<span>Risk budget: <b>₹" + fmt(c.max_risk) + "</b></span>" +
+      "<span>Stop: <b>" + fmt(sg.stop_pts) + " pts</b></span>" +
+      "<span>Cheapest fitting position: <b>" + (fits.length ? "₹" + fmt(Math.min(...fits.map(r => r.cost))) : "none fits") + "</b></span>"
+    : "<span>Risk budget: <b>₹" + fmt(c.max_risk) + "</b></span><span>Analysis-only market: no lot sizing.</span>") +
+    '<button class="linkbtn" id="reset-inp" style="margin-left:auto">Reset to defaults</button>';
+  $("reset-inp").onclick = async () => {
+    await fetch("/api/settings", { method: "POST", headers: { "content-type": "application/json" },
+      body: JSON.stringify({ capital: 10000, risk_pct: 1, daily_loss_pct: 2, markets: { [current]: { lot_size: DEFAULT_LOT[current] || 0, lots: 1, stop_pts: 0 } } }) });
+    editing = false; poll();
+  };
 }
 
 let current = localStorage.market || "nifty", marketList = [];

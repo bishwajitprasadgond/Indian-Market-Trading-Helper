@@ -74,7 +74,7 @@ def _atr(df: pd.DataFrame, n=14) -> float:
 
 
 def build_signal(nifty: pd.DataFrame, bank: pd.DataFrame, lv: dict, vix: float, market_open: bool = True,
-                 step: int = 50) -> dict:
+                 step: int = 50, stop_override: float = 0) -> dict:
     """Implements the plan: PE below S1, CE above R1, else WAIT. Uses the last *completed* 5m bar."""
     today = nifty.index[-1].date()
     day = nifty[nifty.index.date == today]
@@ -85,6 +85,8 @@ def build_signal(nifty: pd.DataFrame, bank: pd.DataFrame, lv: dict, vix: float, 
     pe_trig, ce_trig = lv["S1"], lv["R1"]
     raw_stop = max(2 * atr, 0.002 * float(nifty.Close.iloc[-1]))   # >= 0.2% of price, ~2x 5m ATR
     stop_pts = float(max(step, round(raw_stop / step) * step))
+    if stop_override > 0:                     # user-set stop distance wins over the automatic one
+        stop_pts = float(stop_override)
 
     bank_chg = float(bank_day.Close.iloc[-1] / bank_day.Open.iloc[0] - 1) if len(bank_day) else 0.0
     nifty_chg = float(day.Close.iloc[-1] / day.Open.iloc[0] - 1)
@@ -130,9 +132,11 @@ def build_signal(nifty: pd.DataFrame, bank: pd.DataFrame, lv: dict, vix: float, 
 
 
 # ---------------------------------------------------------------- sizing
-def size_trade(spot: float, vix: float, stop_pts: float, inst: dict, expiry) -> dict:
-    """Model-estimated premiums (Black-Scholes, IV=VIX). NOT live quotes."""
-    lot, step = inst["lot"], inst["step"]
+def size_trade(spot: float, vix: float, stop_pts: float, inst: dict, expiry, *, capital: float,
+               max_risk: float, lot: int, lots: int) -> dict:
+    """Model-estimated premiums (Black-Scholes, IV=VIX). NOT live quotes.
+    Everything here is driven by the user's capital, risk budget, lot size and lots to trade."""
+    step = inst["step"]
     T = years_to_expiry(expiry)
     iv = vix / 100
     atm = round(spot / step) * step
@@ -141,22 +145,34 @@ def size_trade(spot: float, vix: float, stop_pts: float, inst: dict, expiry) -> 
     for kind, strikes in (("CE", [atm, atm + gap, atm + 2 * gap]), ("PE", [atm, atm - gap, atm - 2 * gap])):
         for k in strikes:
             prem, delta = bs_option(spot, k, T, iv, kind)
-            risk_lot = abs(delta) * stop_pts * lot      # est. loss if index hits the stop
+            lot_cost = prem * lot
+            loss_lot = abs(delta) * stop_pts * lot          # est. loss per lot if the index hits the stop
+            by_cap = int(capital // lot_cost) if lot_cost > 0 else 0
+            by_risk = int(max_risk // loss_lot) if loss_lot > 0 else 0
+            max_lots = min(by_cap, by_risk)
+            cost, loss = lot_cost * lots, loss_lot * lots
             rows.append({
-                "contract": f"{k} {kind}", "est_premium": round(prem, 1), "delta": round(delta, 2),
-                "lot_cost": round(prem * lot), "affordable": prem * lot <= C.CAPITAL,
-                "est_loss_at_stop": round(risk_lot), "fits_risk": risk_lot <= C.MAX_RISK_INR,
+                "contract": f"{k} {kind}", "strike": k, "kind": kind,
+                "est_premium": round(prem, 1), "delta": round(delta, 2),
+                "lot_cost": round(lot_cost), "loss_per_lot": round(loss_lot),
+                "max_lots": max_lots, "cost": round(cost), "loss": round(loss),
+                "fits": bool(max_lots >= lots and cost <= capital and loss <= max_risk),
             })
-    fits = [r for r in rows if r["affordable"] and r["fits_risk"]]
-    verdict = ("TRADABLE within risk budget" if fits else
-               f"SKIP: no 1-lot contract keeps est. loss under Rs{C.MAX_RISK_INR:.0f} "
-               f"(index stop {stop_pts:.0f} pts x delta x {lot})")
+    fits = [r for r in rows if r["fits"]]
+    best = max(rows, key=lambda r: r["max_lots"])
+    if fits:
+        verdict = f"{lots} lot(s) fit your ₹{max_risk:,.0f} risk budget on {len(fits)} of {len(rows)} contracts."
+    elif best["max_lots"] >= 1:
+        verdict = (f"{lots} lot(s) exceed your budget. Largest size that fits: "
+                   f"{best['max_lots']} lot(s) of {best['contract']}.")
+    else:
+        verdict = f"Not even 1 lot fits your ₹{max_risk:,.0f} risk budget at a {stop_pts:.0f}-pt stop."
     return {
-        "rows": rows, "verdict": verdict, "tradable": bool(fits),
-        "max_risk": C.MAX_RISK_INR, "max_daily_loss": C.MAX_DAILY_LOSS_INR,
-        "max_index_move_for_1lot_atm": round(C.MAX_RISK_INR / (0.5 * lot), 1), "lot": lot,
-        "expiry": str(expiry),
-        "iv_used": iv, "years_to_expiry": T, "note": "Model estimates from India VIX - verify on Groww option chain.",
+        "rows": rows, "verdict": verdict, "tradable": bool(fits), "lots": lots, "lot": lot,
+        "max_risk": max_risk, "capital": capital, "best_max_lots": best["max_lots"],
+        "max_index_move_for_1lot_atm": round(max_risk / (0.5 * lot), 1) if lot else None,
+        "expiry": str(expiry), "iv_used": iv, "years_to_expiry": T,
+        "note": "Model estimates from India VIX - verify on Groww option chain.",
     }
 
 

@@ -1,0 +1,37 @@
+{
+  "capital": 10000.0,
+  "risk_pct": 1.0,
+  "daily_loss_pct": 2.0,
+  "markets": {
+    "nifty": {
+      "lot_size": 65,
+      "lots": 1,
+      "stop_pts": 0.0
+    },
+    "banknifty": {
+      "lot_size": 30,
+      "lots": 1,
+      "stop_pts": 0.0
+    },
+    "sensex": {
+      "lot_size": 20,
+      "lots": 1,
+      "stop_pts": 0.0
+    },
+    "finnifty": {
+      "lot_size": 60,
+      "lots": 1,
+      "stop_pts": 0.0
+    },
+    "midcpnifty": {
+      "lot_size": 120,
+      "lots": 1,
+      "stop_pts": 0.0
+    },
+    "niftyit": {
+      "lot_size": 0,
+      "lots": 1,
+      "stop_pts": 0
+    }
+  }
+}
