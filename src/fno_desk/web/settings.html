@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Settings</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+.viz-root { color-scheme: light; --page:#f6f7f9; --surface-1:#fff; --surface-2:#f6f7f9; --text-primary:#14171c; --text-secondary:#5f6670; --text-tertiary:#8b929c;
+  --grid:#eceef1; --axis:#c9cdd3; --border:#e4e7eb; --accent:#1a73e8; --accent-soft:rgba(26,115,232,.10); --good:#0f9d58; --good-text:#006c10; --warning:#f9ab00; --critical:#d93025; }
+@media (prefers-color-scheme: dark) { :root:where(:not([data-theme="light"])) .viz-root { color-scheme: dark; --page:#0d0f12; --surface-1:#15181c; --surface-2:#0d0f12;
+  --text-primary:#eceef1; --text-secondary:#9aa1ab; --text-tertiary:#6b727c; --grid:#22262c; --axis:#3a3f47; --border:#23272d; --accent:#4c9aff; --accent-soft:rgba(76,154,255,.14);
+  --good:#2fbf71; --good-text:#53c556; --critical:#f2736a; } }
+:root[data-theme="dark"] .viz-root { color-scheme: dark; --page:#0d0f12; --surface-1:#15181c; --surface-2:#0d0f12; --text-primary:#eceef1; --text-secondary:#9aa1ab; --text-tertiary:#6b727c;
+  --grid:#22262c; --axis:#3a3f47; --border:#23272d; --accent:#4c9aff; --accent-soft:rgba(76,154,255,.14); --good:#2fbf71; --good-text:#53c556; --critical:#f2736a; }
+* { box-sizing: border-box; } body { margin: 0; }
+.viz-root { font-family: "Google Sans", system-ui, -apple-system, "Segoe UI", sans-serif; background: var(--page); color: var(--text-primary); min-height: 100vh; font-size: 14px; line-height: 1.45; -webkit-font-smoothing: antialiased; }
+.wrap { max-width: 920px; margin: 0 auto; padding: 0 24px 60px; }
+.topbar { border-bottom: 1px solid var(--border); background: var(--surface-1); }
+.topbar .wrap { display: flex; align-items: center; gap: 14px; height: 56px; padding-bottom: 0; }
+.back { color: var(--text-secondary); text-decoration: none; font-size: 13px; display: inline-flex; align-items: center; gap: 6px; }
+.back:hover { color: var(--text-primary); }
+h1 { font-size: 22px; font-weight: 600; letter-spacing: -.02em; margin: 30px 0 4px; }
+.lede { color: var(--text-secondary); margin: 0 0 24px; }
+.card { background: var(--surface-1); border: 1px solid var(--border); border-radius: 14px; padding: 20px 22px; margin-bottom: 16px; }
+.card h2 { font-size: 15px; font-weight: 600; margin: 0 0 4px; letter-spacing: -.01em; }
+.card .sub { color: var(--text-tertiary); font-size: 12.5px; margin-bottom: 16px; }
+.row { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px 16px; }
+.field label { display: block; font-size: 12px; color: var(--text-secondary); margin-bottom: 6px; }
+.field input, .field select { width: 100%; height: 40px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface-2); padding: 0 12px; font: inherit; font-size: 14px; color: var(--text-primary); outline: 0; }
+.field input:focus, .field select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); background: var(--surface-1); }
+.field .hint { font-size: 11.5px; color: var(--text-tertiary); margin-top: 5px; }
+.field .hint.err { color: var(--critical); }
+.btn { font: inherit; font-weight: 500; font-size: 13px; background: var(--text-primary); color: var(--surface-1); border: 0; border-radius: 10px; padding: 10px 16px; cursor: pointer; height: 40px; }
+.btn.ghost { background: var(--surface-1); color: var(--text-primary); border: 1px solid var(--border); }
+.btn.sm { height: 30px; padding: 0 12px; font-size: 12.5px; border-radius: 8px; }
+.btn:disabled { opacity: .5; cursor: default; }
+.btn.danger { color: var(--critical); }
+table { width: 100%; border-collapse: collapse; }
+th { text-align: left; font-weight: 500; font-size: 12px; color: var(--text-tertiary); padding: 0 8px 10px 0; }
+td { padding: 11px 8px 11px 0; border-top: 1px solid var(--grid); font-size: 13px; vertical-align: middle; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+.pill { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 500; padding: 2px 9px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--border); }
+.pill.on { color: var(--good-text); } .pill.soon { color: var(--text-tertiary); }
+.prov { display: grid; grid-template-columns: 1fr auto; gap: 8px 16px; padding: 14px 0; border-top: 1px solid var(--grid); align-items: start; }
+.prov:first-of-type { border-top: 0; padding-top: 4px; }
+.prov ul { margin: 6px 0 0; padding-left: 18px; color: var(--text-secondary); font-size: 12.5px; }
+.prov.soon { opacity: .6; }
+.toast { position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%) translateY(20px); background: var(--text-primary); color: var(--surface-1); padding: 10px 16px; border-radius: 10px; font-size: 13px; opacity: 0; transition: .2s; pointer-events: none; }
+.toast.show { opacity: 1; transform: translateX(-50%); } .toast.bad { background: var(--critical); color: #fff; }
+.note { font-size: 12.5px; color: var(--text-secondary); background: var(--surface-2); border-radius: 10px; padding: 10px 12px; margin-top: 14px; }
+.result { margin-top: 12px; font-size: 13px; } .result.ok { color: var(--good-text); } .result.bad { color: var(--critical); }
+.scroll { overflow-x: auto; }
+</style>
+</head>
+<body>
+<div class="viz-root">
+  <div class="topbar"><div class="wrap">
+    <a class="back" href="/">&larr; Back to dashboard</a>
+  </div></div>
+  <div class="wrap">
+    <h1>Settings</h1>
+    <p class="lede">Choose the data source, name the dashboard, add any stock or index, and set refresh rates. Changes save as you go.</p>
+
+    <div class="card">
+      <h2>Dashboard</h2><div class="sub">Shown in the top bar and the browser tab.</div>
+      <div class="row">
+        <div class="field"><label for="name">Dashboard name</label><input id="name" maxlength="40"><div class="hint" id="h-name">Up to 40 characters</div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Data source</h2><div class="sub">Where prices come from. Only one source can be active.</div>
+      <div id="providers"></div>
+      <div class="row" style="margin-top:14px;align-items:end">
+        <div class="field"><label for="chk-sym">Test a symbol with the active source</label><input id="chk-sym" value="^NSEI" placeholder="^NSEI, RELIANCE.NS, TCS.NS"></div>
+        <div><button class="btn ghost" id="chk">Test connection</button></div>
+      </div>
+      <div class="result" id="chk-res"></div>
+      <div class="note">Yahoo Finance is free and needs no key, but it is delayed by about a minute and is not an exchange feed. Broker sources (Groww, Zerodha, Angel One, Upstox, Dhan) need an account, an API key and a new provider module. The dashboard is built so one can be added without changing anything else.</div>
+    </div>
+
+    <div class="card">
+      <h2>Markets</h2><div class="sub">Built-in indices plus anything you add. Any symbol Yahoo Finance knows works: indices (<code>^NSEI</code>), NSE stocks (<code>RELIANCE.NS</code>), BSE stocks (<code>500325.BO</code>).</div>
+      <div class="scroll"><table id="inst"></table></div>
+      <h2 style="margin-top:22px">Add a market</h2><div class="sub" style="margin-bottom:12px">It is checked against the data source before it is added.</div>
+      <div class="row">
+        <div class="field"><label for="a-sym">Yahoo symbol</label><input id="a-sym" placeholder="RELIANCE.NS"></div>
+        <div class="field"><label for="a-name">Display name</label><input id="a-name" placeholder="Reliance" maxlength="30"></div>
+        <div class="field"><label for="a-lot">Lot size (0 = analysis only)</label><input id="a-lot" type="number" min="0" step="1" value="0"></div>
+        <div class="field"><label for="a-step">Strike step</label><input id="a-step" type="number" min="0.01" step="any" value="10"></div>
+        <div class="field"><label for="a-conf">Confirmation index</label><select id="a-conf"></select></div>
+        <div style="align-self:end"><button class="btn" id="add">Check and add</button></div>
+      </div>
+      <div class="result" id="add-res"></div>
+    </div>
+
+    <div class="card">
+      <h2>Refresh rates</h2><div class="sub">How often the engine fetches new data.</div>
+      <div class="row">
+        <div class="field"><label for="po">While the market is open (seconds)</label><input id="po" type="number" min="5" max="600" step="1"><div class="hint" id="h-po">5 to 600</div></div>
+        <div class="field"><label for="pc">While closed (seconds)</label><input id="pc" type="number" min="60" max="3600" step="1"><div class="hint" id="h-pc">60 to 3,600</div></div>
+        <div class="field"><label for="ts">Live price sample for 5s/15s/30s candles (seconds)</label><input id="ts" type="number" min="2" max="60" step="1"><div class="hint" id="h-ts">2 to 60</div></div>
+      </div>
+      <div class="note">Very fast refresh can get you rate-limited by Yahoo. The free source only updates about once a minute, so sampling faster than that mostly repeats the same price.</div>
+    </div>
+  </div>
+  <div class="toast" id="toast"></div>
+</div>
+<script>
+const $ = id => document.getElementById(id);
+const api = async (url, opt) => { const r = await fetch(url, opt); const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.detail || ("Request failed (" + r.status + ")")); return j; };
+const post = (url, body, method = "POST") => api(url, { method, headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const qs = new URLSearchParams(location.search);
+if (qs.get("theme")) localStorage.theme = qs.get("theme");
+if (localStorage.theme) document.documentElement.dataset.theme = localStorage.theme;
+let cfg = null, toastT = null;
+
+function toast(msg, bad) { const t = $("toast"); t.textContent = msg; t.className = "toast show" + (bad ? " bad" : ""); clearTimeout(toastT); toastT = setTimeout(() => t.className = "toast", 2200); }
+
+async function load() {
+  cfg = await api("/api/settings");
+  document.title = "Settings · " + cfg.dashboard_name;
+  if (document.activeElement !== $("name")) $("name").value = cfg.dashboard_name;
+  ["po", "pc", "ts"].forEach(id => { if (document.activeElement !== $(id)) $(id).value = { po: cfg.poll_open, pc: cfg.poll_closed, ts: cfg.tick_seconds }[id]; });
+  $("providers").innerHTML = cfg.providers.map(p => '<div class="prov"><div><b>' + esc(p.name) + '</b> ' + (p.active ? '<span class="pill on">&#10003; Active</span>' : "") +
+    "<ul>" + p.capabilities.map(c => "<li>" + esc(c) + "</li>").join("") + "</ul></div><div>" +
+    (p.active ? "" : '<button class="btn ghost sm" data-use="' + p.id + '">Use this</button>') + "</div></div>").join("") +
+    cfg.planned_providers.map(p => '<div class="prov soon"><div><b>' + esc(p.name) + '</b> <span class="pill soon">Not connected</span><ul><li>' + esc(p.gives) + "</li><li>Needs an API key and a provider module</li></ul></div><div></div></div>").join("");
+  document.querySelectorAll("[data-use]").forEach(b => b.onclick = () => save({ provider: b.dataset.use }, "Data source changed"));
+  const rows = Object.entries(cfg.instruments);
+  $("inst").innerHTML = "<tr><th>Name</th><th>Symbol</th><th class=\"num\">Lot</th><th class=\"num\">Step</th><th>Confirmed by</th><th></th></tr>" +
+    rows.map(([k, v]) => "<tr><td><b>" + esc(v.name) + "</b> " + (v.custom ? '<span class="pill">custom</span>' : "") + "</td><td><code>" + esc(v.symbol) + '</code></td><td class="num">' + (v.lot || "analysis") +
+      '</td><td class="num">' + v.step + "</td><td>" + esc(cfg.instruments[v.confirm]?.name || v.confirm) + "</td><td style=\"text-align:right\">" +
+      (v.custom ? '<button class="btn ghost sm danger" data-rm="' + k + '">Remove</button>' : "") + "</td></tr>").join("");
+  document.querySelectorAll("[data-rm]").forEach(b => b.onclick = async () => {
+    if (!confirm("Remove " + cfg.instruments[b.dataset.rm].name + "?")) return;
+    try { await api("/api/instruments/" + b.dataset.rm, { method: "DELETE" }); toast("Removed"); load(); } catch (e) { toast(e.message, true); } });
+  const keep = $("a-conf").value;
+  $("a-conf").innerHTML = rows.filter(([, v]) => !v.custom).map(([k, v]) => '<option value="' + k + '">' + esc(v.name) + "</option>").join("");
+  if (keep) $("a-conf").value = keep;
+}
+
+async function save(patch, msg) {
+  try { cfg = await post("/api/settings", patch); toast(msg || "Saved"); load(); } catch (e) { toast(e.message, true); }
+}
+
+let nameT;
+$("name").oninput = () => { clearTimeout(nameT); const v = $("name").value.trim(); const h = $("h-name");
+  if (!v) { h.textContent = "Required"; h.className = "hint err"; return; } h.textContent = "Up to 40 characters"; h.className = "hint";
+  nameT = setTimeout(() => save({ dashboard_name: v }), 500); };
+
+const NUMS = { po: ["poll_open", 5, 600], pc: ["poll_closed", 60, 3600], ts: ["tick_seconds", 2, 60] };
+Object.entries(NUMS).forEach(([id, [key, lo, hi]]) => { let t; $(id).oninput = () => { clearTimeout(t); const v = Number($(id).value), h = $("h-" + id);
+  const ok = $(id).value !== "" && Number.isInteger(v) && v >= lo && v <= hi; h.className = "hint" + (ok ? "" : " err");
+  if (!ok) { h.textContent = "Whole number from " + lo + " to " + hi; return; } h.textContent = lo + " to " + hi.toLocaleString("en-IN");
+  t = setTimeout(() => save({ [key]: v }), 600); }; });
+
+$("chk").onclick = async () => {
+  const res = $("chk-res"); res.className = "result"; res.textContent = "Checking…"; $("chk").disabled = true;
+  try { const r = await post("/api/providers/" + cfg.provider + "/check", { symbol: $("chk-sym").value.trim() });
+    if (r.ok) { res.className = "result ok"; res.textContent = "✓ " + r.symbol + ": price " + r.price.toLocaleString("en-IN", { maximumFractionDigits: 2 }) + ", last bar " + r.last_bar + ", " + r.bars + " bars, " + r.latency_s + "s"; }
+    else { res.className = "result bad"; res.textContent = "✗ " + r.error; } }
+  catch (e) { res.className = "result bad"; res.textContent = "✗ " + e.message; }
+  $("chk").disabled = false;
+};
+
+$("add").onclick = async () => {
+  const res = $("add-res"), sym = $("a-sym").value.trim(); res.className = "result"; res.textContent = "Checking the symbol…"; $("add").disabled = true;
+  try {
+    const c = await post("/api/providers/" + cfg.provider + "/check", { symbol: sym });
+    if (!c.ok) throw new Error("The data source has no data for '" + sym + "'. " + (c.error || ""));
+    await post("/api/instruments", { symbol: sym, name: $("a-name").value.trim() || sym, lot: Number($("a-lot").value), step: Number($("a-step").value), confirm: $("a-conf").value });
+    res.className = "result ok"; res.textContent = "✓ Added " + sym + " (price " + c.price.toLocaleString("en-IN", { maximumFractionDigits: 2 }) + "). Open the dashboard and switch it on.";
+    ["a-sym", "a-name"].forEach(i => $(i).value = ""); load();
+  } catch (e) { res.className = "result bad"; res.textContent = "✗ " + e.message; }
+  $("add").disabled = false;
+};
+load();
+</script>
+</body>
+</html>

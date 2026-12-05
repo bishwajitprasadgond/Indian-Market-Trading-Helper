@@ -13,7 +13,7 @@
   --page: #f6f7f9; --surface-1: #ffffff; --surface-2: #f6f7f9;
   --text-primary: #14171c; --text-secondary: #5f6670; --text-tertiary: #8b929c;
   --grid: #eceef1; --axis: #c9cdd3; --border: #e4e7eb;
-  --up: #1a73e8; --down: #d93025; --accent: #1a73e8; --accent-soft: rgba(26,115,232,.10);
+  --up: #0f9d58; --down: #d93025; --accent: #1a73e8; --accent-soft: rgba(26,115,232,.10);
   --cone: rgba(26,115,232,.14); --cone2: rgba(26,115,232,.06);
   --good: #0aac23; --good-text: #006c10; --warning: #f9ab00; --critical: #d93025;
   --shadow: 0 1px 2px rgba(20,23,28,.04);
@@ -24,7 +24,7 @@
     --page: #0d0f12; --surface-1: #15181c; --surface-2: #0d0f12;
     --text-primary: #eceef1; --text-secondary: #9aa1ab; --text-tertiary: #6b727c;
     --grid: #22262c; --axis: #3a3f47; --border: #23272d;
-    --up: #4c9aff; --down: #f2736a; --accent: #4c9aff; --accent-soft: rgba(76,154,255,.14);
+    --up: #2fbf71; --down: #f2736a; --accent: #4c9aff; --accent-soft: rgba(76,154,255,.14);
     --cone: rgba(76,154,255,.18); --cone2: rgba(76,154,255,.08);
     --good-text: #53c556; --shadow: none;
   }
@@ -34,7 +34,7 @@
   --page: #0d0f12; --surface-1: #15181c; --surface-2: #0d0f12;
   --text-primary: #eceef1; --text-secondary: #9aa1ab; --text-tertiary: #6b727c;
   --grid: #22262c; --axis: #3a3f47; --border: #23272d;
-  --up: #4c9aff; --down: #f2736a; --accent: #4c9aff; --accent-soft: rgba(76,154,255,.14);
+  --up: #2fbf71; --down: #f2736a; --accent: #4c9aff; --accent-soft: rgba(76,154,255,.14);
   --cone: rgba(76,154,255,.18); --cone2: rgba(76,154,255,.08);
   --good-text: #53c556; --shadow: none;
 }
@@ -91,6 +91,31 @@ body { margin: 0; }
 .empty h2 { color: var(--text-primary); font-size: 20px; font-weight: 600; margin: 0 0 6px; letter-spacing: -.02em; }
 .btn { font: inherit; font-weight: 500; background: var(--text-primary); color: var(--surface-1); border: 0; border-radius: 10px; padding: 10px 18px; cursor: pointer; margin-top: 18px; }
 
+/* timeframe bar + chart header */
+.chart-h { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+.chart-h h2 { font-size: 15px; font-weight: 600; margin: 0; letter-spacing: -.01em; }
+.seg { display: inline-flex; border: 1px solid var(--border); border-radius: 10px; background: var(--surface-2); padding: 2px; gap: 2px; }
+.seg button { border: 0; background: transparent; color: var(--text-secondary); font: inherit; font-size: 12.5px; font-weight: 500; padding: 5px 10px; border-radius: 8px; cursor: pointer; font-variant-numeric: tabular-nums; }
+.seg button:hover { color: var(--text-primary); }
+.seg button.on { background: var(--surface-1); color: var(--text-primary); box-shadow: 0 0 0 1px var(--border), 0 1px 2px rgba(0,0,0,.06); }
+.chart-note { font-size: 12px; color: var(--text-tertiary); margin-left: auto; }
+.chart-empty { display: grid; place-items: center; height: 300px; text-align: center; color: var(--text-secondary); font-size: 13px; padding: 0 30px; border: 1px dashed var(--border); border-radius: 10px; }
+.live-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--good); margin-right: 6px; }
+
+/* signal: score + components */
+.scorebar { display: grid; grid-template-columns: repeat(var(--n, 8), 1fr); gap: 3px; margin: 14px 0 6px; }
+.scorebar i { height: 8px; border-radius: 2px; background: var(--grid); }
+.scorebar i.g { background: var(--up); } .scorebar i.r { background: var(--down); }
+.scorelab { display: flex; justify-content: space-between; font-size: 12px; color: var(--text-secondary); }
+.comp { display: grid; gap: 5px; margin-top: 12px; font-size: 12.5px; }
+.comp div { display: grid; grid-template-columns: 16px 1fr auto; gap: 8px; align-items: baseline; }
+.comp .why { color: var(--text-tertiary); text-align: right; }
+.watch { margin-top: 14px; padding: 10px 12px; border-radius: 10px; background: var(--surface-2); border-left: 3px solid var(--warning); font-size: 13px; }
+.watch.go { border-left-color: var(--good); }
+.watch b { font-weight: 600; }
+.nav-link { color: var(--text-secondary); text-decoration: none; font-size: 13px; padding: 0 4px; }
+.nav-link:hover { color: var(--text-primary); }
+
 /* trade inputs */
 .inputs { grid-column: span 12; }
 .fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 14px 16px; }
@@ -130,8 +155,9 @@ body { margin: 0; }
 .card-h { display: flex; align-items: baseline; gap: 10px; margin-bottom: 16px; }
 .card-h h2 { font-size: 15px; font-weight: 600; margin: 0; letter-spacing: -.01em; }
 .card-h .sub { font-size: 12.5px; color: var(--text-tertiary); }
-.c-chart { grid-column: span 8; } .c-signal { grid-column: span 4; }
-.c-fc { grid-column: span 5; } .c-size { grid-column: span 7; } .c-log { grid-column: span 12; }
+.c-chart { grid-column: span 12; }                          /* price chart: full width */
+.c-signal, .c-fc { grid-column: span 6; }                   /* signal and forecast sit together */
+.c-size, .c-log { grid-column: span 12; }                   /* position sizing: full width */
 @media (max-width: 1080px) { .c-chart, .c-signal, .c-fc, .c-size { grid-column: span 12; } .stats { margin-left: 0; width: 100%; overflow-x: auto; } }
 
 /* signal */
@@ -207,11 +233,12 @@ footer { margin-top: 28px; font-size: 12px; color: var(--text-tertiary); line-he
   <div class="topbar"><div class="wrap">
     <div class="brand">
       <span class="logo"><svg viewBox="0 0 14 14" fill="none" stroke="var(--surface-1)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 10.5 5 6.5l2.5 2.5 5-6"/></svg></span>
-      NIFTY Desk
+      <span id="brand">NIFTY Desk</span>
     </div>
     <span class="sep"></span>
     <span class="muted" id="cfg" style="font-size:13px"></span>
     <span class="spacer"></span>
+    <a class="nav-link" href="/settings">Settings</a>
     <span class="muted" id="asof" style="font-size:12.5px">Loading…</span>
     <span class="chip" id="mkt"><span class="dot"></span><span>-</span></span>
     <button class="icon-btn" id="theme" title="Toggle theme" aria-label="Toggle theme">
@@ -251,22 +278,31 @@ footer { margin-top: 28px; font-size: 12px; color: var(--text-tertiary); line-he
       </div>
 
       <div class="card c-chart">
-        <div class="card-h"><h2>Intraday</h2><span class="sub">5-minute candles · pivot levels · 60-minute forecast cone</span></div>
+        <div class="chart-h">
+          <h2>Price</h2>
+          <div class="seg" id="tf" role="tablist" aria-label="Candle timeframe"></div>
+          <span class="chart-note" id="chart-note"></span>
+        </div>
         <div id="chart"></div>
         <div class="legend">
-          <span><i class="sw" style="background:var(--up)"></i>Up</span>
-          <span><i class="sw" style="background:var(--down)"></i>Down</span>
+          <span><i class="sw" style="background:var(--up)"></i>Green: closed higher</span>
+          <span><i class="sw" style="background:var(--down)"></i>Red: closed lower</span>
           <span><i class="sw" style="background:var(--cone)"></i>Forecast ±1σ / ±2σ</span>
           <span><i class="sw" style="height:2px;background:var(--text-tertiary);border-radius:0"></i>Pivot levels</span>
         </div>
       </div>
 
       <div class="card c-signal">
-        <div class="card-h"><h2>Signal</h2><span class="sub">rule-based</span></div>
+        <div class="card-h"><h2>Signal</h2><span class="sub">score of indicators, then a trigger</span></div>
         <div class="state"><span class="glyph" id="sig-glyph"></span><span class="word" id="sig-word">-</span></div>
+        <div class="scorebar" id="scorebar"></div>
+        <div class="scorelab"><span id="score-l"></span><span id="score-r"></span></div>
+        <div id="sig-watch"></div>
         <ul class="reasons" id="sig-reasons"></ul>
         <div class="rangebar"><span class="mk" id="sig-mk"></span></div>
         <div class="rangelab num"><span id="rl-l"></span><span id="rl-r"></span></div>
+        <div class="hr"></div>
+        <div class="comp" id="sig-comp"></div>
         <div class="hr"></div>
         <div class="kv" id="sig-kv"></div>
         <div id="sig-plan"></div>
@@ -320,54 +356,84 @@ function icon(kind) {   // icon + label: status never color-alone
   const [g, c] = map[kind]; return `<span style="color:${c}" aria-hidden="true">${g}</span>`;
 }
 
+let TF = localStorage.tf || "5m", candleData = null, candleTimer = null;
+const TFS = ["5s", "15s", "30s", "1m", "2m", "3m", "5m"];
+
+function drawTfBar() {
+  $("tf").innerHTML = TFS.map(t => '<button role="tab" data-t="' + t + '" class="' + (t === TF ? "on" : "") + '" aria-selected="' + (t === TF) + '">' + t + "</button>").join("");
+  $("tf").querySelectorAll("button").forEach(b => b.onclick = () => { TF = b.dataset.t; localStorage.tf = TF; drawTfBar(); loadCandles(); });
+}
+
+async function loadCandles() {
+  clearTimeout(candleTimer);
+  try {
+    const r = await fetch("/api/candles?key=" + current + "&tf=" + TF);
+    candleData = r.ok ? await r.json() : { candles: [], note: "Could not load candles (" + r.status + ")." };
+  } catch (e) { candleData = { candles: [], note: "Dashboard server unreachable." }; }
+  if (last) drawChart(last.snap);
+  const secs = { "5s": 3, "15s": 5, "30s": 8, "1m": 15, "2m": 20, "3m": 20, "5m": 30 }[TF];
+  candleTimer = setTimeout(loadCandles, secs * 1000);
+}
+
 function drawChart(s) {
-  const el = $("chart"), W = Math.max(280, el.clientWidth || el.parentElement.clientWidth - 44 || 800), H = 400, m = { l: 4, r: 68, t: 8, b: 26 };
-  const bars = s.chart, fc = s.forecast, lv = s.levels;
-  const futN = fc.cone.length - 1, N = bars.length + futN;
+  const el = $("chart"), cd = candleData;
+  $("chart-note").innerHTML = cd ? ((cd.live ? '<span class="live-dot"></span>live · ' : "") + (cd.note && cd.candles.length ? cd.note : "")) : "";
+  if (!cd || !cd.candles.length) {
+    el.innerHTML = '<div class="chart-empty">' + (cd ? (cd.note || "No candles yet for this timeframe.") : "Loading candles…") + "</div>"; return;
+  }
+  const W = Math.max(280, el.clientWidth || el.parentElement.clientWidth - 44 || 800), H = 400, m = { l: 4, r: 68, t: 8, b: 26 };
+  const bars = cd.candles, lv = s.levels, fc = s.forecast, showCone = TF === "5m";
+  const cone = showCone ? fc.cone : [], futN = showCone ? cone.length - 1 : 0, N = bars.length + futN;
   const cw = (W - m.l - m.r) / Math.max(N, 60);
   const last = bars[bars.length - 1];
-  const vals = bars.flatMap(b => [b.h, b.l]).concat(fc.cone.flatMap(c => [c.lo2, c.hi2]));
+  const vals = bars.flatMap(b => [b.h, b.l]).concat(cone.flatMap(c => [c.lo2, c.hi2]));
   let lo = Math.min(...vals), hi = Math.max(...vals);
-  ["R2", "R1", "PIVOT", "S1", "S2"].map(k => lv[k]).forEach(v => { if (v > lo - 150 && v < hi + 150) { lo = Math.min(lo, v); hi = Math.max(hi, v); } });
-  const pad = (hi - lo) * 0.05; lo -= pad; hi += pad;
+  const span0 = hi - lo || 1;
+  ["R2", "R1", "PIVOT", "S1", "S2"].map(k => lv[k]).forEach(v => { if (v > lo - span0 * 0.6 && v < hi + span0 * 0.6) { lo = Math.min(lo, v); hi = Math.max(hi, v); } });
+  const pad = (hi - lo) * 0.06 || 1; lo -= pad; hi += pad;
   const y = v => m.t + (hi - v) / (hi - lo) * (H - m.t - m.b);
   const x = i => m.l + (i + 0.5) * cw;
   let g = "";
-  const step = [10, 20, 25, 50, 100, 200, 250, 500].find(st => (hi - lo) / st <= 7) || 1000;
+  const steps = [0.5, 1, 2, 5, 10, 20, 25, 50, 100, 200, 250, 500, 1000, 2000];
+  const step = steps.find(st => (hi - lo) / st <= 7) || 5000, dec = step < 1 ? 1 : 0;
   for (let v = Math.ceil(lo / step) * step; v <= hi; v += step)
-    g += `<line x1="${m.l}" x2="${W - m.r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--grid)"/><text class="tick" x="${W - m.r + 8}" y="${y(v) + 4}">${fmt(v)}</text>`;
-  const c0 = bars.length - 1, cone = fc.cone;
-  const poly = (a, b) => cone.map(c => `${x(c0 + c.k)},${y(c[a])}`).join(" ") + " " + cone.slice().reverse().map(c => `${x(c0 + c.k)},${y(c[b])}`).join(" ");
-  g += `<polygon points="${poly("hi2", "lo2")}" fill="var(--cone2)"/><polygon points="${poly("hi", "lo")}" fill="var(--cone)"/>`;
-  g += `<line x1="${x(c0)}" x2="${x(c0 + futN)}" y1="${y(last.c)}" y2="${y(last.c)}" stroke="var(--accent)" stroke-width="1.5" stroke-dasharray="3 4"/>`;
+    g += '<line x1="' + m.l + '" x2="' + (W - m.r) + '" y1="' + y(v) + '" y2="' + y(v) + '" stroke="var(--grid)"/><text class="tick" x="' + (W - m.r + 8) + '" y="' + (y(v) + 4) + '">' + fmt(v, dec) + "</text>";
+  const c0 = bars.length - 1;
+  if (showCone) {
+    const poly = (a, b) => cone.map(c => x(c0 + c.k) + "," + y(c[a])).join(" ") + " " + cone.slice().reverse().map(c => x(c0 + c.k) + "," + y(c[b])).join(" ");
+    g += '<polygon points="' + poly("hi2", "lo2") + '" fill="var(--cone2)"/><polygon points="' + poly("hi", "lo") + '" fill="var(--cone)"/>';
+    g += '<line x1="' + x(c0) + '" x2="' + x(c0 + futN) + '" y1="' + y(last.c) + '" y2="' + y(last.c) + '" stroke="var(--accent)" stroke-width="1.5" stroke-dasharray="3 4"/>';
+  }
   [["R2", lv.R2], ["R1", lv.R1], ["Pivot", lv.PIVOT], ["S1", lv.S1], ["S2", lv.S2]].forEach(([n, v]) => {
     if (v < lo || v > hi) return;
-    g += `<line x1="${m.l}" x2="${W - m.r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--text-tertiary)" stroke-width="1" stroke-dasharray="${n === "Pivot" ? "2 3" : "6 4"}"/>`;
-    g += `<text x="${m.l + 6}" y="${y(v) - 5}" fill="var(--text-secondary)" font-size="11" font-weight="500">${n} ${fmt(v)}</text>`;
+    g += '<line x1="' + m.l + '" x2="' + (W - m.r) + '" y1="' + y(v) + '" y2="' + y(v) + '" stroke="var(--text-tertiary)" stroke-width="1" stroke-dasharray="' + (n === "Pivot" ? "2 3" : "6 4") + '"/>';
+    g += '<text x="' + (m.l + 6) + '" y="' + (y(v) - 5) + '" fill="var(--text-secondary)" font-size="11" font-weight="500">' + n + " " + fmt(v) + "</text>";
   });
-  const bw = Math.max(1, Math.min(cw - 2, 7));
-  bars.forEach((b, i) => {
+  const bw = Math.max(1, Math.min(cw - 2, 9));
+  bars.forEach((b, i) => {                       // green = closed higher than it opened, red = lower
     const col = b.c >= b.o ? "var(--up)" : "var(--down)";
     const top = y(Math.max(b.o, b.c)), h = Math.max(1, Math.abs(y(b.o) - y(b.c)));
-    g += `<line x1="${x(i)}" x2="${x(i)}" y1="${y(b.h)}" y2="${y(b.l)}" stroke="${col}" stroke-width="1"/>`;
-    g += `<rect x="${x(i) - bw / 2}" y="${top}" width="${bw}" height="${h}" rx="1.5" fill="${col}"/>`;
+    g += '<line x1="' + x(i) + '" x2="' + x(i) + '" y1="' + y(b.h) + '" y2="' + y(b.l) + '" stroke="' + col + '" stroke-width="1"/>';
+    g += '<rect x="' + (x(i) - bw / 2) + '" y="' + top + '" width="' + bw + '" height="' + h + '" rx="1.5" fill="' + col + '"/>';
   });
-  g += `<rect x="${W - m.r + 2}" y="${y(last.c) - 10}" width="${m.r - 2}" height="20" rx="5" fill="var(--text-primary)"/><text x="${W - m.r + 8}" y="${y(last.c) + 4}" fill="var(--surface-1)" font-size="11" font-weight="600">${fmt(last.c)}</text>`;
-  bars.forEach((b, i) => { const t = b.t.slice(11); if (t.endsWith(":00") && ["10", "11", "12", "13", "14", "15"].includes(t.slice(0, 2)))
-    g += `<text class="tick" x="${x(i)}" y="${H - 7}" text-anchor="middle">${t}</text>`; });
-  g += `<text class="tick" x="${x(c0 + futN / 2)}" y="${H - 7}" text-anchor="middle">+${fc.horizon_min}m</text>`;
-  g += `<line id="xh" y1="${m.t}" y2="${H - m.b}" stroke="var(--axis)" visibility="hidden"/>`;
-  g += `<rect id="hit" x="${m.l}" y="${m.t}" width="${W - m.l - m.r}" height="${H - m.t - m.b}" fill="transparent"/>`;
-  el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" style="display:block;width:100%;height:auto" role="img" aria-label="NIFTY intraday candlestick chart">${g}</svg>`;
+  const lastCol = last.c >= last.o ? "var(--up)" : "var(--down)";
+  g += '<rect x="' + (W - m.r + 2) + '" y="' + (y(last.c) - 10) + '" width="' + (m.r - 2) + '" height="20" rx="5" fill="' + lastCol + '"/><text x="' + (W - m.r + 8) + '" y="' + (y(last.c) + 4) + '" fill="#fff" font-size="11" font-weight="600">' + fmt(last.c, dec) + "</text>";
+  const every = Math.max(1, Math.round(bars.length / 7));
+  bars.forEach((b, i) => { if (i % every === 0) g += '<text class="tick" x="' + x(i) + '" y="' + (H - 7) + '" text-anchor="middle">' + b.t.slice(11, TF.endsWith("s") ? 19 : 16) + "</text>"; });
+  if (showCone) g += '<text class="tick" x="' + x(c0 + futN / 2) + '" y="' + (H - 7) + '" text-anchor="middle">+' + fc.horizon_min + "m</text>";
+  g += '<line id="xh" y1="' + m.t + '" y2="' + (H - m.b) + '" stroke="var(--axis)" visibility="hidden"/>';
+  g += '<rect id="hit" x="' + m.l + '" y="' + m.t + '" width="' + (W - m.l - m.r) + '" height="' + (H - m.t - m.b) + '" fill="transparent"/>';
+  el.innerHTML = '<svg viewBox="0 0 ' + W + " " + H + '" style="display:block;width:100%;height:auto" role="img" aria-label="Candlestick chart, ' + TF + ' candles">' + g + "</svg>";
   const hit = el.querySelector("#hit"), xh = el.querySelector("#xh");
   hit.onmousemove = e => {
-    const r = hit.getBoundingClientRect(), i = Math.floor((e.clientX - r.left) / cw);
-    if (i >= 0 && i < bars.length) { const b = bars[i]; xh.setAttribute("x1", x(i)); xh.setAttribute("x2", x(i)); xh.setAttribute("visibility", "visible");
-      showTip(`<b>${b.t.slice(11)}</b><br>Open ${fmt(b.o, 1)} · High ${fmt(b.h, 1)}<br>Low ${fmt(b.l, 1)} · Close ${fmt(b.c, 1)}`, e); }
-    else if (i >= bars.length && i <= c0 + futN) { const c = cone[Math.min(i - c0, futN)];
-      xh.setAttribute("x1", x(i)); xh.setAttribute("x2", x(i)); xh.setAttribute("visibility", "visible");
-      showTip(`<b>Forecast +${c.k * 5} min</b><br>±1σ ${fmt(c.lo)} – ${fmt(c.hi)}<br>±2σ ${fmt(c.lo2)} – ${fmt(c.hi2)}`, e); }
-    else hideTip();
+    const r = hit.getBoundingClientRect(), i = Math.floor((e.clientX - r.left) / (r.width / ((W - m.l - m.r) / cw) ) );
+    if (i >= 0 && i < bars.length) {
+      const b = bars[i], ch = b.c - b.o; xh.setAttribute("x1", x(i)); xh.setAttribute("x2", x(i)); xh.setAttribute("visibility", "visible");
+      showTip("<b>" + b.t.slice(11) + "</b> · " + TF + '<br>Open ' + fmt(b.o, 1) + " · High " + fmt(b.h, 1) + "<br>Low " + fmt(b.l, 1) + " · Close " + fmt(b.c, 1) + "<br>" + (ch >= 0 ? "▲ " : "▼ ") + sgn(ch, 1) + " pts", e);
+    } else if (showCone && i >= bars.length && i <= c0 + futN) {
+      const c = cone[Math.min(i - c0, futN)]; xh.setAttribute("x1", x(i)); xh.setAttribute("x2", x(i)); xh.setAttribute("visibility", "visible");
+      showTip("<b>Forecast +" + c.k * 5 + " min</b><br>±1σ " + fmt(c.lo) + " – " + fmt(c.hi) + "<br>±2σ " + fmt(c.lo2) + " – " + fmt(c.hi2), e);
+    } else hideTip();
   };
   hit.onmouseleave = () => { hideTip(); xh.setAttribute("visibility", "hidden"); };
 }
@@ -395,13 +461,25 @@ function render(st) {
 
   const sg = s.signal, lvl = s.levels, z = s.sizing;
   const tradable = z ? z.tradable : false;
-  const sw = { PE: [icon("bad"), "Buy PE"], CE: [icon("good"), "Buy CE"], WAIT: [icon("wait"), "Wait"] }[sg.side];
+  const SIDE = {
+    PE: [icon("bad"), "Buy PE", "Entry conditions met"], CE: [icon("good"), "Buy CE", "Entry conditions met"],
+    WATCH_PE: [icon("warn"), "Watch PE", "Bearish lean, waiting for the trigger"], WATCH_CE: [icon("warn"), "Watch CE", "Bullish lean, waiting for the trigger"],
+    WAIT: [icon("wait"), "Wait", "No clear direction"],
+  };
+  const sw = SIDE[sg.side];
   $("sig-glyph").innerHTML = sw[0]; $("sig-word").textContent = sw[1];
-  $("sig-reasons").innerHTML = sg.reasons.map(r => `<li>${r}</li>`).join("");
-  const span = sg.ce_trigger - sg.pe_trigger, pos = Math.max(0, Math.min(1, 0.15 + 0.7 * (sg.spot - sg.pe_trigger) / span));
-  const posF = sg.spot < sg.pe_trigger ? Math.max(0.02, 0.15 - 0.13 * Math.min(1, (sg.pe_trigger - sg.spot) / span)) : sg.spot > sg.ce_trigger ? Math.min(0.98, 0.85 + 0.13 * Math.min(1, (sg.spot - sg.ce_trigger) / span)) : pos;
-  $("sig-mk").style.left = (posF * 100) + "%";
-  $("rl-l").textContent = "PE below " + fmt(sg.pe_trigger); $("rl-r").textContent = "CE above " + fmt(sg.ce_trigger);
+  $("sig-word").className = "word " + (sg.side === "PE" ? "down-t" : sg.side === "CE" ? "up-t" : "");
+  const n = sg.score_max;
+  $("scorebar").style.setProperty("--n", n * 2);
+  let cells = "";                                        // centre-out: left half bearish (red), right half bullish (green)
+  for (let i = n; i >= 1; i--) cells += '<i class="' + (sg.score <= -i ? "r" : "") + '"></i>';
+  for (let i = 1; i <= n; i++) cells += '<i class="' + (sg.score >= i ? "g" : "") + '"></i>';
+  $("scorebar").innerHTML = cells;
+  $("score-l").textContent = "Bearish"; $("score-r").textContent = "Score " + (sg.score > 0 ? "+" : "") + sg.score + " of ±" + n + " · " + sg.lean.toLowerCase();
+  const w = sg.watch, go = sg.side === "PE" || sg.side === "CE";
+  $("sig-watch").innerHTML = w ? '<div class="watch ' + (go ? "go" : "") + '"><b>' + (go ? "Trigger hit" : "Trigger") + ":</b> " + w.rule + "</div>" : "";
+  $("sig-reasons").innerHTML = sg.reasons.slice(1).map(r => "<li>" + r + "</li>").join("");
+  $("sig-comp").innerHTML = sg.components.map(c => "<div><span class=\"" + (c.value > 0 ? "up-t" : c.value < 0 ? "down-t" : "faint") + '">' + (c.value > 0 ? "▲" : c.value < 0 ? "▼" : "●") + "</span><span>" + c.name + '</span><span class="why">' + c.why + "</span></div>").join("");
   $("sig-kv").innerHTML = `
     <div>Levels from</div><div>${lvl.date} · ${lvl.applies_to}</div>
     <div>Pivot</div><div class="num">${fmt(lvl.PIVOT)}</div>
@@ -409,9 +487,9 @@ function render(st) {
     <div>5-min ATR</div><div class="num">${fmt(sg.atr5, 1)} pts</div>`;
   const p = sg.plan;
   $("sig-plan").innerHTML = (p ? `<div class="plan num">
-    <div><small>Entry</small><b>${fmt(p.entry_index)}</b></div><div><small>Stop</small><b>${fmt(p.stop_index)}</b></div>
+    <div><small>${p.active ? "Entry" : "If entered"}</small><b>${fmt(p.entry_index)}</b></div><div><small>Stop</small><b>${fmt(p.stop_index)}</b></div>
     <div><small>T1</small><b>${fmt(p.t1)}</b></div><div><small>T2</small><b>${fmt(p.t2)}</b></div><div><small>T3</small><b>${fmt(p.t3)}</b></div></div>` : "")
-    + ((z && !tradable && sg.side !== "WAIT") ? `<div class="note">${icon("warn")} Valid setup, but it does not fit your ₹${fmt(c.max_risk)} risk budget at ${z.lots} lot(s). Lower the lots or raise capital/risk above.</div>` : "");
+    + ((z && !tradable && sg.side !== "WAIT") ? `<div class="note">${icon("warn")} Does not fit your ₹${fmt(c.max_risk)} risk budget at ${z.lots} lot(s). Lower the lots or raise capital/risk above.</div>` : "");
 
   const f = s.forecast, nd = f.next_day, md = f.model;
   const bc = f.bias === "BULLISH" ? "up-t" : f.bias === "BEARISH" ? "down-t" : "muted";
@@ -553,7 +631,7 @@ function renderTabs() {
     await poll();
   });
 }
-function select(k) { current = k; localStorage.market = k; last = null; poll(); }
+function select(k) { current = k; localStorage.market = k; last = null; candleData = null; poll(); }
 
 function showEmpty(m) {
   document.querySelector(".pagehead").style.display = "none"; document.querySelector(".grid").style.display = "none";
@@ -575,13 +653,14 @@ async function poll() {
     const m = marketList.find(x => x.key === current);
     const st = await api(`/api/state?key=${current}`);
     $("error").textContent = st.error ? `Data error (retrying): ${st.error}` : "";
-    if (st.ready) { showMain(); last = st; render(st);
+    if (st.dashboard_name) { $("brand").textContent = st.dashboard_name; document.title = st.dashboard_name; }
+    if (st.ready) { showMain(); const first = !last; last = st; render(st); if (first || !candleData) loadCandles();
       $("mkt").style.opacity = st.running ? 1 : .55; }
     else if (!st.running) { showEmpty(m); $("asof").textContent = "Stopped"; }
     else { showMain(); $("asof").textContent = `Starting ${m.name}: first fetch and model training…`; }
   } catch (e) { $("error").textContent = "Dashboard server unreachable. Is python server.py running?"; }
 }
-poll(); setInterval(poll, 10000);
+drawTfBar(); poll(); setInterval(poll, 10000);
 addEventListener("resize", () => last && render(last));
 </script>
 </body>

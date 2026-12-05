@@ -53,7 +53,7 @@ echo.
 echo  NIFTY Desk is starting at %URL%
 echo  Leave this window open. Close it or press Ctrl+C to stop.
 echo.
-%PY% server.py
+%PY% run.py
 
 echo.
 echo The server stopped.
